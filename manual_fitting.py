@@ -263,16 +263,18 @@ def main():
         N = peak_abs / (cext_at_peak * PATH_LENGTH_CM * LOG10E)
         N_original = N * dilution
 
-        # 1粒子あたりの体積・断面積(分布平均)
+        # 1粒子あたりの体積・断面積・表面積(分布平均)
         d_arr = np.asarray(diameters, dtype=float)
         vol_per_particle  = np.sum((math.pi / 6.0) * d_arr ** 3 * 1e-21 * weights)  # [cm^3]
-        area_per_particle = np.sum((math.pi / 4.0) * d_arr ** 2 * 1e-14 * weights)  # [cm^2]
+        area_per_particle = np.sum((math.pi / 4.0) * d_arr ** 2 * 1e-14 * weights)  # [cm^2] 断面積 πd^2/4
+        surf_per_particle = np.sum(math.pi * d_arr ** 2 * 1e-14 * weights)          # [cm^2] 表面積 πd^2
         mean_d = float(np.sum(d_arr * weights))
         std_d  = float(math.sqrt(np.sum((d_arr - mean_d) ** 2 * weights)))
 
-        weight_con = N_original * vol_per_particle * MATERIAL_DENSITY * 1e6   # [ug/mL]
-        volume_con = N_original * vol_per_particle                            # [cm^3/mL]
-        area_con   = N_original * area_per_particle                          # [cm^2/mL]
+        weight_con  = N_original * vol_per_particle * MATERIAL_DENSITY * 1e6   # [ug/mL]
+        volume_con  = N_original * vol_per_particle                            # [cm^3/mL]
+        area_con    = N_original * area_per_particle                          # [cm^2/mL] 断面積濃度
+        surface_con = N_original * surf_per_particle                          # [cm^2/mL] 表面積濃度
 
         # 計算スペクトルが測定をどれだけ再現しているか(規格化スペクトルの MSE)
         merged = pd.concat([measured_norm.rename("meas"),
@@ -296,7 +298,8 @@ def main():
             .format(N_original, N_original * 1e-9),
             "    質量濃度   : {:.4f} ug/mL".format(weight_con),
             "    体積濃度   : {:.3e} cm^3/mL".format(volume_con),
-            "    断面積濃度 : {:.3e} cm^2/mL".format(area_con),
+            "    断面積濃度 : {:.3e} cm^2/mL  (幾何断面積 pi*d^2/4)".format(area_con),
+            "    表面積濃度 : {:.3e} cm^2/mL  (球の表面積 pi*d^2)".format(surface_con),
             "-" * 60,
         ]
         result_text = "\n".join(lines)

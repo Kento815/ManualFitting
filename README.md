@@ -56,7 +56,8 @@ python manual_fitting.py
 - 数濃度 [particles/mL, ×10⁹/mL]
 - 質量濃度 [µg/mL]
 - 体積濃度 [cm³/mL]
-- 断面積濃度 [cm²/mL]
+- 断面積濃度 [cm²/mL]（幾何断面積 πd²/4 の総和）
+- 表面積濃度 [cm²/mL]（球の表面積 πd² の総和）
 
 数濃度は Lambert–Beer 則 `A = N · Cext · L · log₁₀(e)` から求めています
 （`A`: ピーク吸光度、`Cext`: 1 粒子あたりの消光断面積、`L`: 光路長）。
